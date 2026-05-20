@@ -10,10 +10,10 @@ class DriverGuardApp(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("AI Driver Guard - Sistema de Detección de Fatiga")
+        self.title("AI Driver Guard - Debug & Dev Mode")
         self.geometry("1100x700")
         ctk.set_appearance_mode("Dark")
-        ctk.set_default_color_theme("blue")
+        ctk.set_default_color_theme("dark-blue")
 
         # Inicializar Core
         self.detector = FatigueDetector()
@@ -32,17 +32,17 @@ class DriverGuardApp(ctk.CTk):
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
-        # Barra Lateral (Sidebar)
-        self.sidebar = ctk.CTkFrame(self, width=280, corner_radius=0)
+        # Barra Lateral (Sidebar) con estilo industrial
+        self.sidebar = ctk.CTkFrame(self, width=280, corner_radius=0, fg_color="#1e1e1e")
         self.sidebar.grid(row=0, column=0, sticky="nsew", padx=0, pady=0)
         
-        self.logo_label = ctk.CTkLabel(self.sidebar, text="DRIVER GUARD AI", font=ctk.CTkFont(size=22, weight="bold"))
+        self.logo_label = ctk.CTkLabel(self.sidebar, text="SYSTEM_DEBUG_MODE v1.0", font=ctk.CTkFont(family="Consolas", size=18, weight="bold"), text_color="#888888")
         self.logo_label.pack(pady=30, padx=20)
 
-        self.btn_start = ctk.CTkButton(self.sidebar, text="INICIAR MONITOREO", command=self.start_camera, fg_color="#27ae60", hover_color="#2ecc71")
+        self.btn_start = ctk.CTkButton(self.sidebar, text="RUN ANALYSIS", command=self.start_camera, font=("Consolas", 13), fg_color="#333333", hover_color="#444444", border_width=1, border_color="#555555")
         self.btn_start.pack(pady=10, padx=20)
 
-        self.btn_stop = ctk.CTkButton(self.sidebar, text="DETENER", command=self.stop_camera, fg_color="#c0392b", hover_color="#e74c3c")
+        self.btn_stop = ctk.CTkButton(self.sidebar, text="STOP", command=self.stop_camera, font=("Consolas", 13), fg_color="#333333", hover_color="#444444", border_width=1, border_color="#555555")
         self.btn_stop.pack(pady=10, padx=20)
 
         # Estadísticas en Sidebar
@@ -53,35 +53,35 @@ class DriverGuardApp(ctk.CTk):
         self.lbl_microsleeps = self._create_stat_label(self.stats_frame, "Microsueños", "0")
         self.lbl_fps = self._create_stat_label(self.stats_frame, "FPS", "0")
 
-        # Área de Video
-        self.video_container = ctk.CTkFrame(self, corner_radius=15)
+        # Área de Video con borde industrial
+        self.video_container = ctk.CTkFrame(self, corner_radius=5, border_width=2, border_color="#333333", fg_color="#000000")
         self.video_container.grid(row=0, column=1, padx=20, pady=20, sticky="nsew")
         
-        self.video_label = ctk.CTkLabel(self.video_container, text="Cámara no iniciada", font=("Roboto", 16))
+        self.video_label = ctk.CTkLabel(self.video_container, text="[SYSTEM_IDLE: CAMERA_READY]", font=("Consolas", 16), text_color="#555555")
         self.video_label.pack(expand=True, fill="both", padx=10, pady=10)
 
         # Panel Inferior de Alertas
-        self.alert_panel = ctk.CTkFrame(self, height=120)
-        self.alert_panel.grid(row=1, column=0, columnspan=2, sticky="ew", padx=20, pady=(0, 20))
+        self.alert_panel = ctk.CTkFrame(self, height=120, fg_color="#1e1e1e", corner_radius=0)
+        self.alert_panel.grid(row=1, column=0, columnspan=2, sticky="ew", padx=0, pady=0)
         
-        self.lbl_status_main = ctk.CTkLabel(self.alert_panel, text="ESTADO: DESCONECTADO", font=ctk.CTkFont(size=24, weight="bold"))
+        self.lbl_status_main = ctk.CTkLabel(self.alert_panel, text="STATUS: STANDBY", font=ctk.CTkFont(family="Consolas", size=20, weight="bold"), text_color="#888888")
         self.lbl_status_main.pack(side="left", padx=30, pady=20)
 
         self.progress_frame = ctk.CTkFrame(self.alert_panel, fg_color="transparent")
         self.progress_frame.pack(side="right", fill="both", expand=True, padx=30)
         
-        self.lbl_fatigue_pct = ctk.CTkLabel(self.progress_frame, text="Nivel de Fatiga: 0%", font=("Roboto", 14))
+        self.lbl_fatigue_pct = ctk.CTkLabel(self.progress_frame, text="FATIGUE_VAL: 0%", font=("Consolas", 13), text_color="#888888")
         self.lbl_fatigue_pct.pack(pady=(10, 5))
         
-        self.fatigue_bar = ctk.CTkProgressBar(self.progress_frame, height=15)
+        self.fatigue_bar = ctk.CTkProgressBar(self.progress_frame, height=10, progress_color="#555555", fg_color="#333333")
         self.fatigue_bar.set(0)
         self.fatigue_bar.pack(fill="x", padx=10)
 
     def _create_stat_label(self, parent, title, value):
         frame = ctk.CTkFrame(parent, fg_color="transparent")
         frame.pack(fill="x", pady=5)
-        ctk.CTkLabel(frame, text=f"{title}:", font=("Roboto", 13)).pack(side="left")
-        lbl_val = ctk.CTkLabel(frame, text=value, font=("Roboto", 14, "bold"), text_color="#3498db")
+        ctk.CTkLabel(frame, text=f"{title}:", font=("Consolas", 12), text_color="#777777").pack(side="left")
+        lbl_val = ctk.CTkLabel(frame, text=value, font=("Consolas", 13, "bold"), text_color="#aaaaaa")
         lbl_val.pack(side="right")
         return lbl_val
 
@@ -89,15 +89,16 @@ class DriverGuardApp(ctk.CTk):
         if not self.running:
             self.cap = cv2.VideoCapture(0)
             self.running = True
-            self.lbl_status_main.configure(text="ESTADO: NORMAL", text_color="#2ecc71")
+            self.lbl_status_main.configure(text="STATUS: MONITORING", text_color="#aaaaaa")
             threading.Thread(target=self.video_loop, daemon=True).start()
 
     def stop_camera(self):
         self.running = False
         if self.cap:
             self.cap.release()
-        self.video_label.configure(image=None, text="Cámara no iniciada")
-        self.lbl_status_main.configure(text="ESTADO: DESCONECTADO", text_color="white")
+        self.video_label.configure(image=None, text="[SYSTEM_IDLE: CAMERA_READY]")
+        self.lbl_status_main.configure(text="STATUS: STANDBY", text_color="#888888")
+        self.alert_panel.configure(fg_color="#1e1e1e")
         self.analyzer.alert_manager.stop_alarm()
 
     def video_loop(self):
@@ -131,29 +132,33 @@ class DriverGuardApp(ctk.CTk):
             self.video_label.image = img_tk # Mantener referencia
 
     def _draw_ui_overlays(self, frame, stats):
-        # Alerta visual roja en pantalla si hay somnolencia extrema
-        if "ALERTA" in stats["status"]:
+        # Alerta visual gris oscuro/blanco para simular debug en pantalla
+        if "PELIGRO" in stats["status"]:
             h, w, _ = frame.shape
-            cv2.rectangle(frame, (0, 0), (w, h), (0, 0, 200), 10)
-            cv2.putText(frame, "!!! PELIGRO !!!", (w//2 - 150, h//2), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 0, 255), 4)
+            cv2.rectangle(frame, (0, 0), (w, h), (100, 100, 100), 5)
+            cv2.putText(frame, ">> CRITICAL_FATIGUE_DETECTED <<", (w//2 - 250, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
         return frame
 
     def _update_ui_elements(self, stats):
-        self.lbl_status_main.configure(text=f"ESTADO: {stats['status']}")
+        status_text = f"STATUS: {stats['status']}"
+        self.lbl_status_main.configure(text=status_text)
         
-        # Colores dinámicos de estado
-        if "ALERTA" in stats["status"]:
-            self.lbl_status_main.configure(text_color="#e74c3c")
-            self.alert_panel.configure(fg_color="#4b1d1d")
-        elif stats["status"] == "CANSADO":
-            self.lbl_status_main.configure(text_color="#f1c40f")
-            self.alert_panel.configure(fg_color="#2c2c2e")
+        # Estética de desarrollo: tonos de gris y cambios de brillo en lugar de colores vivos
+        if "PELIGRO" in stats["status"]:
+            self.lbl_status_main.configure(text_color="#ffffff")
+            self.alert_panel.configure(fg_color="#333333")
+            self.fatigue_bar.configure(progress_color="#ffffff")
+        elif stats["status"] == "SOMNOLIENTO" or stats["status"] == "CANSADO":
+            self.lbl_status_main.configure(text_color="#cccccc")
+            self.alert_panel.configure(fg_color="#252525")
+            self.fatigue_bar.configure(progress_color="#888888")
         else:
-            self.lbl_status_main.configure(text_color="#2ecc71")
-            self.alert_panel.configure(fg_color="#2c2c2e")
+            self.lbl_status_main.configure(text_color="#888888")
+            self.alert_panel.configure(fg_color="#1e1e1e")
+            self.fatigue_bar.configure(progress_color="#555555")
 
         self.fatigue_bar.set(stats["fatigue_score"] / 100)
-        self.lbl_fatigue_pct.configure(text=f"Nivel de Fatiga: {stats['fatigue_score']}%")
+        self.lbl_fatigue_pct.configure(text=f"FATIGUE_VAL: {stats['fatigue_score']}%")
         self.lbl_yawns.configure(text=str(stats["yawn_count"]))
         self.lbl_microsleeps.configure(text=str(stats["microsleep_count"]))
         self.lbl_fps.configure(text=f"{int(self.fps)}")

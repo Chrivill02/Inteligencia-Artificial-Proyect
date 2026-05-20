@@ -12,10 +12,10 @@ class FatigueAnalyzer:
     CLOSE_EYES_TIME = 1.2   
     FATIGUE_DECAY_RATE = 0.05  # Cuánto baja el nivel por cada frame "normal"
     
-    # Incrementos por evento
-    YAWN_PENALTY = 15.0        # Un bostezo sube bastante
-    MICROSLEEP_PENALTY = 3.0   # Por cada frame de ojo cerrado (tras el umbral de tiempo)
-    TILT_PENALTY = 1.0         # Por cada frame de inclinación
+    # Incrementos por evento (ajustados para ser más lentos)
+    YAWN_PENALTY = 5.0         # Un bostezo sube un 5%
+    MICROSLEEP_PENALTY = 0.5   # Por cada frame de ojo cerrado
+    TILT_PENALTY = 0.2         # Por cada frame de inclinación
     
     def __init__(self):
         self.alert_manager = AlertManager()
