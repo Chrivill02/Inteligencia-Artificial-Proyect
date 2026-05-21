@@ -89,19 +89,15 @@ class FatigueDetector:
             # Extraer blendshapes si están disponibles
             if results.face_blendshapes:
                 blendshapes = results.face_blendshapes[0]
-                blink_l = 0
-                blink_r = 0
-                squint_l = 0
-                squint_r = 0
+                scores = {bs.category_name: bs.score for bs in blendshapes}
                 
-                for bs in blendshapes:
-                    if bs.category_name == "eyeBlinkLeft": blink_l = bs.score
-                    elif bs.category_name == "eyeBlinkRight": blink_r = bs.score
-                    elif bs.category_name == "eyeSquintLeft": squint_l = bs.score
-                    elif bs.category_name == "eyeSquintRight": squint_r = bs.score
+                metrics["blink_score"] = (scores.get("eyeBlinkLeft", 0) + scores.get("eyeBlinkRight", 0)) / 2.0
+                metrics["squint_score"] = (scores.get("eyeSquintLeft", 0) + scores.get("eyeSquintRight", 0)) / 2.0
                 
-                metrics["blink_score"] = (blink_l + blink_r) / 2.0
-                metrics["squint_score"] = (squint_l + squint_r) / 2.0
+                # Nuevas métricas de tensión facial
+                brow_down = (scores.get("browDownLeft", 0) + scores.get("browDownRight", 0)) / 2.0
+                cheek_raiser = (scores.get("cheekRaiserLeft", 0) + scores.get("cheekRaiserRight", 0)) / 2.0
+                metrics["tension_score"] = (brow_down + cheek_raiser) / 2.0
             
         return metrics
 
