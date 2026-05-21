@@ -63,7 +63,9 @@ class FatigueDetector:
             "mar": 0.0,
             "roll": 0.0,
             "pitch": 0.0,
-            "landmarks": None
+            "landmarks": None,
+            "blink_score": 0.0,
+            "squint_score": 0.0
         }
 
         if results.face_landmarks:
@@ -83,6 +85,23 @@ class FatigueDetector:
             roll, pitch = get_head_tilt(coords)
             metrics["roll"] = roll
             metrics["pitch"] = pitch
+
+            # Extraer blendshapes si están disponibles
+            if results.face_blendshapes:
+                blendshapes = results.face_blendshapes[0]
+                blink_l = 0
+                blink_r = 0
+                squint_l = 0
+                squint_r = 0
+                
+                for bs in blendshapes:
+                    if bs.category_name == "eyeBlinkLeft": blink_l = bs.score
+                    elif bs.category_name == "eyeBlinkRight": blink_r = bs.score
+                    elif bs.category_name == "eyeSquintLeft": squint_l = bs.score
+                    elif bs.category_name == "eyeSquintRight": squint_r = bs.score
+                
+                metrics["blink_score"] = (blink_l + blink_r) / 2.0
+                metrics["squint_score"] = (squint_l + squint_r) / 2.0
             
         return metrics
 

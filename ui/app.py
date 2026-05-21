@@ -49,6 +49,7 @@ class DriverGuardApp(ctk.CTk):
         self.stats_frame = ctk.CTkFrame(self.sidebar, fg_color="transparent")
         self.stats_frame.pack(pady=40, fill="x", padx=20)
 
+        self.lbl_blinks = self._create_stat_label(self.stats_frame, "Parpadeos", "0")
         self.lbl_yawns = self._create_stat_label(self.stats_frame, "Bostezos", "0")
         self.lbl_microsleeps = self._create_stat_label(self.stats_frame, "Microsueños", "0")
         self.lbl_fps = self._create_stat_label(self.stats_frame, "FPS", "0")
@@ -142,11 +143,17 @@ class DriverGuardApp(ctk.CTk):
         self.lbl_status_main.configure(text=f"ESTADO: {stats['status']}")
         
         # Colores dinámicos de estado
-        if "ALERTA" in stats["status"]:
+        if "PELIGRO" in stats["status"]:
             self.lbl_status_main.configure(text_color="#e74c3c")
             self.alert_panel.configure(fg_color="#4b1d1d")
-        elif stats["status"] == "CANSADO":
+        elif stats["status"] == "SOMNOLIENTO":
+            self.lbl_status_main.configure(text_color="#e67e22")
+            self.alert_panel.configure(fg_color="#2c2c2e")
+        elif stats["status"] == "ENTRECERRANDO OJOS":
             self.lbl_status_main.configure(text_color="#f1c40f")
+            self.alert_panel.configure(fg_color="#2c2c2e")
+        elif stats["status"] == "CANSADO":
+            self.lbl_status_main.configure(text_color="#3498db")
             self.alert_panel.configure(fg_color="#2c2c2e")
         else:
             self.lbl_status_main.configure(text_color="#2ecc71")
@@ -154,6 +161,7 @@ class DriverGuardApp(ctk.CTk):
 
         self.fatigue_bar.set(stats["fatigue_score"] / 100)
         self.lbl_fatigue_pct.configure(text=f"Nivel de Fatiga: {stats['fatigue_score']}%")
+        self.lbl_blinks.configure(text=str(stats["blink_count"]))
         self.lbl_yawns.configure(text=str(stats["yawn_count"]))
         self.lbl_microsleeps.configure(text=str(stats["microsleep_count"]))
         self.lbl_fps.configure(text=f"{int(self.fps)}")
