@@ -1,3 +1,21 @@
-/core/__pycache__
-/core/__pycache__
-/ui/__pycache__
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Project specific
+output/*
+!output/.gitkeep
+
+# Tools/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

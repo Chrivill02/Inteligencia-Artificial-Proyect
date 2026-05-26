@@ -4,3 +4,6 @@ customtkinter
 numpy
 pygame
 pillow
+pandas
+scikit-learn
+joblib

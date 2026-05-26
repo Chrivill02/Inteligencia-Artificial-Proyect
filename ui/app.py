@@ -5,6 +5,7 @@ import threading
 import time
 from core.detector import FatigueDetector
 from core.analyzer import FatigueAnalyzer
+from utils.camera import get_available_cameras
 
 class DriverGuardApp(ctk.CTk):
     def __init__(self):
@@ -24,6 +25,9 @@ class DriverGuardApp(ctk.CTk):
         self.running = False
         self.last_time = time.time()
         self.fps = 0
+        
+        # Detección rápida de cámaras
+        self.available_cameras = get_available_cameras()
 
         self._setup_ui()
 
@@ -38,6 +42,14 @@ class DriverGuardApp(ctk.CTk):
         
         self.logo_label = ctk.CTkLabel(self.sidebar, text="DRIVER GUARD AI", font=ctk.CTkFont(size=22, weight="bold"))
         self.logo_label.pack(pady=30, padx=20)
+
+        # Selector de Cámara
+        ctk.CTkLabel(self.sidebar, text="Seleccionar Cámara:", font=("Roboto", 12)).pack(pady=(10, 0), padx=20, anchor="w")
+        camera_options = [f"Cámara {i}" for i in self.available_cameras] if self.available_cameras else ["No detectadas"]
+        self.camera_selector = ctk.CTkComboBox(self.sidebar, values=camera_options)
+        self.camera_selector.pack(pady=(5, 20), padx=20, fill="x")
+        if self.available_cameras:
+            self.camera_selector.set(camera_options[0])
 
         self.btn_start = ctk.CTkButton(self.sidebar, text="INICIAR MONITOREO", command=self.start_camera, fg_color="#27ae60", hover_color="#2ecc71")
         self.btn_start.pack(pady=10, padx=20)
@@ -88,7 +100,24 @@ class DriverGuardApp(ctk.CTk):
 
     def start_camera(self):
         if not self.running:
-            self.cap = cv2.VideoCapture(0)
+            # Obtener índice seleccionado
+            try:
+                cam_text = self.camera_selector.get()
+                cam_index = int(cam_text.split(" ")[1])
+            except:
+                cam_index = 0
+
+            # Intentar abrir con DSHOW para mejor compatibilidad en Windows
+            self.cap = cv2.VideoCapture(cam_index, cv2.CAP_DSHOW)
+            
+            # Si no abre, intentar con el backend por defecto (MSMF)
+            if not self.cap.isOpened():
+                self.cap = cv2.VideoCapture(cam_index)
+
+            if not self.cap.isOpened():
+                self.lbl_status_main.configure(text="ERROR: NO SE PUDO ABRIR CÁMARA", text_color="#e74c3c")
+                return
+
             self.running = True
             self.lbl_status_main.configure(text="ESTADO: NORMAL", text_color="#2ecc71")
             threading.Thread(target=self.video_loop, daemon=True).start()
